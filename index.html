@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Kalkulator DCP Lapangan</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 20px;
+    }
+    .container {
+      max-width: 420px;
+      margin: auto;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    label {
+      font-weight: bold;
+    }
+    textarea {
+      width: 100%;
+      height: 140px;
+      margin-top: 8px;
+      padding: 10px;
+      font-size: 14px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .hasil {
+      margin-top: 20px;
+      padding: 15px;
+      background: #eef4ff;
+      border-radius: 6px;
+    }
+    .hasil p {
+      margin: 6px 0;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Kalkulator DCP</h2>
+
+  <label>Data Kedalaman Kumulatif (cm)<br>
+    <small>Isi ke bawah (1 baris = 1 data)</small>
+  </label>
+
+  <textarea id="data" placeholder="24.2
+37.5
+52
+63.4
+75
+87.8
+94.4"></textarea>
+
+  <button onclick="hitungDCP()">Hitung DPI</button>
+
+  <div class="hasil" id="hasil" style="display:none;">
+    <p id="dpi"></p>
+    <p id="kondisi"></p>
+  </div>
+</div>
+
+<script>
+function hitungDCP() {
+  let input = document.getElementById("data").value.trim();
+  if (input === "") {
+    alert("Masukkan data terlebih dahulu!");
+    return;
+  }
+
+  // Ambil data per baris
+  let kedalamanCm = input
+    .split(/\n+/)
+    .map(x => parseFloat(x))
+    .filter(x => !isNaN(x));
+
+  if (kedalamanCm.length === 0) {
+    alert("Data tidak valid!");
+    return;
+  }
+
+  // Konversi ke mm
+  let kedalamanMm = kedalamanCm.map(x => x * 10);
+
+  // Total pukulan (1 baris = 5 pukulan)
+  let totalPukulan = kedalamanCm.length * 5;
+
+  // Kedalaman total
+  let kedalamanTotal = kedalamanMm[kedalamanMm.length - 1];
+
+  // DPI cepat
+  let dpi = kedalamanTotal / totalPukulan;
+
+  // Klasifikasi tanah
+  let kondisi = "";
+  if (dpi < 10) kondisi = "Tanah keras";
+  else if (dpi < 20) kondisi = "Tanah sedang";
+  else kondisi = "Tanah lunak";
+
+  // Tampilkan hasil
+  document.getElementById("hasil").style.display = "block";
+  document.getElementById("dpi").innerText =
+    "DPI rata-rata: " + dpi.toFixed(2) + " mm/pukulan";
+  document.getElementById("kondisi").innerText =
+    "Kondisi tanah: " + kondisi;
+}
+</script>
+
+</body>
+</html>
